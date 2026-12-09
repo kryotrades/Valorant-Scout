@@ -455,14 +455,12 @@ class LiveMatch:
             if p.get("puuid") != self.self_puuid:
                 continue
             priv = self._decode_private(p.get("private"))
-            data = priv.get("matchPresenceData", priv)
-            ally = data.get("partyOwnerMatchScoreAllyTeam")
-            enemy = data.get("partyOwnerMatchScoreEnemyTeam")
-            if ally is None and enemy is None:
-
-                ally = priv.get("partyOwnerMatchScoreAllyTeam")
-                enemy = priv.get("partyOwnerMatchScoreEnemyTeam")
-            if ally is None and enemy is None:
+            for data in (priv.get("partyPresenceData") or {}, priv.get("matchPresenceData") or {}, priv):
+                ally = data.get("partyOwnerMatchScoreAllyTeam")
+                enemy = data.get("partyOwnerMatchScoreEnemyTeam")
+                if ally is not None or enemy is not None:
+                    break
+            else:
                 return None
             ally, enemy = int(ally or 0), int(enemy or 0)
             return {"ally": ally, "enemy": enemy, "round": ally + enemy + 1}
